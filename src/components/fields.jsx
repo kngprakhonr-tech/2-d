@@ -71,3 +71,33 @@ export function CanvasView({ src, size = 120, className }) {
   }, [src, size]);
   return <canvas ref={ref} width={size} height={size} className={className} />;
 }
+
+// State remembered in localStorage (open/closed panels, sidebar).
+export function usePersist(key, init) {
+  const [v, setV] = React.useState(() => {
+    try { const s = localStorage.getItem('ui:' + key); return s == null ? init : JSON.parse(s); } catch { return init; }
+  });
+  const set = (x) => { setV(x); try { localStorage.setItem('ui:' + key, JSON.stringify(x)); } catch { /* no storage */ } };
+  return [v, set];
+}
+
+// A section with a header bar that folds it away. `summary` shows on the bar while
+// it's folded, so the settings are still visible at a glance. `extra` sits on the bar.
+// keep: leave the content mounted (hidden) while folded, e.g. a canvas used for export
+export function Panel({ id, title, step, summary, open: init = true, extra, keep, className = '', children }) {
+  const [open, setOpen] = usePersist('panel:' + id, init);
+  return (
+    <div className={'panel ' + className + (open ? ' open' : '')}>
+      <div className="ph">
+        <button type="button" className="phb" aria-expanded={open} aria-controls={'pb-' + id} onClick={() => setOpen(!open)}>
+          {step != null && <span className="num">{step}</span>}
+          <span className="pt">{title}</span>
+          {summary && <small className="ps">{summary}</small>}
+          <span className="chev" aria-hidden />
+        </button>
+        {extra && <span className="pextra">{extra}</span>}
+      </div>
+      {(open || keep) && <div className="pb" id={'pb-' + id} hidden={!open}>{children}</div>}
+    </div>
+  );
+}

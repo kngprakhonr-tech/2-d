@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { Panel } from './fields.jsx';
 import * as store from '../lib/store.js';
 import { PRESETS, DIRECTIONS, findPreset, findDir } from '../lib/presets.js';
 import { generateAnim } from '../lib/generate.js';
@@ -72,8 +73,7 @@ export default function BatchView({ index, health, withChar, setBusy }) {
   return (
     <main className="editor">
       <aside>
-        <fieldset>
-          <legend>1. เลือกตัวละคร</legend>
+        <Panel id="bchars" step={1} title="เลือกตัวละคร" summary={`${picked.size} ตัว`}>
           <p className="hint">เลือกได้หลายตัวจากคลัง</p>
           <ul className="picks">
             {index.map((c) => (
@@ -81,9 +81,8 @@ export default function BatchView({ index, health, withChar, setBusy }) {
                 <input type="checkbox" checked={picked.has(c.id)} onChange={() => toggle(c.id)} /></label></li>
             ))}
           </ul>
-        </fieldset>
-        <fieldset>
-          <legend>2. ชุดท่า (moveset)</legend>
+        </Panel>
+        <Panel id="bms" step={2} title="ชุดท่า (moveset)" summary={ms?.name}>
           <label>ชุด
             <select value={ms?.id || ''} onChange={(e) => setMsId(e.target.value)} id="moveset">
               {movesets.map((m) => <option key={m.id} value={m.id}>{m.name} ({m.items.length})</option>)}
@@ -91,7 +90,7 @@ export default function BatchView({ index, health, withChar, setBusy }) {
           </label>
           {ms && <p className="hint">{ms.items.map(([p, d]) => `${p} ${d}`).join(' · ')}</p>}
           {ms && !['basic', 'platformer', 'iso4'].includes(ms.id) && <button onClick={() => removeMs(ms.id)}>ลบชุดนี้</button>}
-          <details>
+          <details className="sub">
             <summary>สร้างชุดท่าเอง</summary>
             <label>ชื่อชุด <input className="txt" value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} /></label>
             <div className="row">
@@ -106,9 +105,8 @@ export default function BatchView({ index, health, withChar, setBusy }) {
             <p className="hint">{draft.items.map(([p, d]) => `${p} ${d}`).join(' · ') || 'ยังไม่มีท่า'}</p>
             <button onClick={saveDraft} disabled={!draft.name.trim() || !draft.items.length}>บันทึกชุดท่า</button>
           </details>
-        </fieldset>
-        <fieldset>
-          <legend>3. เริ่ม</legend>
+        </Panel>
+        <Panel id="brun" step={3} title="เริ่มสร้าง">
           <label>วิธีสร้าง
             <select value={method} onChange={(e) => setMethod(e.target.value)} id="batchMethod">
               <option value="ai" disabled={!health.ai}>AI</option>
@@ -120,12 +118,13 @@ export default function BatchView({ index, health, withChar, setBusy }) {
             ? <button className="pri full" id="runBatch" disabled={!picked.size || !ms} onClick={run}>สร้าง {picked.size * (ms?.items.length || 0)} ท่า</button>
             : <button className="full" onClick={() => { stop.current = true; }}>หยุดหลังท่านี้</button>}
           {method === 'ai' && <p className="hint">โหมด AI ใช้ราว 1–5 นาทีและเสียเครดิตต่อท่า ทำทีละท่าตามลำดับ</p>}
-        </fieldset>
+        </Panel>
       </aside>
       <section>
         <div className="card">
           <h2>คิวงาน <small>{jobs.length ? `${done}/${jobs.length}` : 'ยังไม่เริ่ม'}</small></h2>
           {jobs.length > 0 && <progress max={jobs.length} value={done} />}
+          {!jobs.length && <p className="hint">เลือกตัวละครและชุดท่าทางซ้าย แล้วกด “สร้าง” งานจะเรียงคิวและแสดงความคืบหน้าที่นี่</p>}
           <ol className="jobs">
             {jobs.map((j, i) => (
               <li key={i} className={j.state}><span aria-hidden>{ICON[j.state]}</span> {j.cname} · {j.preset} {j.dir}

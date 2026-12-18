@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { SCENES, drawScene } from '../lib/scene.js';
+import { Panel } from './fields.jsx';
 
 // The current animation playing inside a game-like scene. For walk/run the
 // background scrolls (parallax) so it looks like the character is moving.
@@ -47,12 +48,11 @@ export default function ScenePreview({ group, cell, view }) {
   }, [group, cell, scene, speed, zoom, playing]);
 
   return (
-    <div className="card">
-      <h2>ดูในฉากเกม <small>{group?.anim.name || '—'}</small></h2>
+    <Panel id="scene" title="ในฉากเกม" summary={SCENES.find((x) => x.id === scene)?.label} className="card">
       <canvas ref={ref} className="scene" id="scene" />
       <div className="animrow">
-        <label>ฉาก
-          <select value={scene} onChange={(e) => setScene(e.target.value)} id="sceneSel">
+        <label>
+          <select aria-label="ฉาก" value={scene} onChange={(e) => setScene(e.target.value)} id="sceneSel">
             {SCENES.map((x) => <option key={x.id} value={x.id}>{x.label}</option>)}
           </select>
         </label>
@@ -64,8 +64,8 @@ export default function ScenePreview({ group, cell, view }) {
           <input type="range" min={1} max={4} value={zoom} onChange={(e) => setZoom(+e.target.value)} />
           <span className="v">{zoom}×</span>
         </label>
-        <button onClick={() => setPlaying((x) => !x)}>{playing ? 'หยุด' : 'เล่น'}</button>
+        <button className="ico" onClick={() => setPlaying((x) => !x)} aria-label={playing ? 'หยุด' : 'เล่น'}>{playing ? '❚❚' : '▶'}</button>
       </div>
-    </div>
+    </Panel>
   );
 }

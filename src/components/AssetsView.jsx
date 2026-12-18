@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { Panel } from './fields.jsx';
 import * as store from '../lib/store.js';
 import * as api from '../lib/api.js';
 import { fromDataUrl, toDataUrl, autoKey, keyFrame, cropKeyed, saveFile } from '../lib/sprite.js';
@@ -67,8 +68,7 @@ export default function AssetsView({ health, task, quiet }) {
   return (
     <main className="assets">
       <aside>
-        <fieldset>
-          <legend>โฟลเดอร์</legend>
+        <Panel id="afold" title="โฟลเดอร์">
           <div className="folders" role="tablist">
             {[[ALL, 'ทั้งหมด'], ...folders.map((f) => [f, f])].map(([id, label]) => (
               <button key={id} role="tab" aria-selected={folder === id} className={folder === id ? 'tab on' : 'tab'} onClick={() => setFolder(id)}>
@@ -77,16 +77,15 @@ export default function AssetsView({ health, task, quiet }) {
             ))}
             <button className="tab" onClick={newFolder}>+ โฟลเดอร์ใหม่</button>
           </div>
-        </fieldset>
-        <fieldset>
-          <legend>เพิ่ม asset ลงโฟลเดอร์ “{target}”</legend>
+        </Panel>
+        <Panel id="aadd" title={`เพิ่มลง “${target}”`}>
           <textarea id="assetPrompt" rows={2} value={prompt} onChange={(e) => setPrompt(e.target.value)}
             placeholder="เช่น ดาบไฟลุก, ยาฟื้นพลังขวดแดง, กล่องสมบัติไม้" />
           <button className="pri full" onClick={gen} disabled={!health.ai || !prompt.trim()}>วาดด้วย AI</button>
           {!health.ai && <p className="hint">การวาดด้วย AI ต้องรันเซิร์ฟเวอร์พร้อม FAL_KEY</p>}
           <button className="full" onClick={() => file.current.click()}>อัปโหลดภาพ</button>
           <input ref={file} type="file" accept="image/*" multiple hidden onChange={(e) => { upload([...e.target.files]); e.target.value = ''; }} />
-        </fieldset>
+        </Panel>
       </aside>
       <section>
         <div className="card">

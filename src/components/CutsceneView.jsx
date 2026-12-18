@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { Panel } from './fields.jsx';
 import * as store from '../lib/store.js';
 import * as api from '../lib/api.js';
 import { fileToCanvas, toDataUrl, saveFile } from '../lib/sprite.js';
@@ -41,8 +42,7 @@ export default function CutsceneView({ health, task, quiet, char }) {
   return (
     <main className="editor">
       <aside>
-        <fieldset>
-          <legend>คัตซีนใหม่</legend>
+        <Panel id="cnew" title="คัตซีนใหม่">
           <textarea id="cutPrompt" rows={4} value={v.prompt} onChange={(e) => up({ prompt: e.target.value })}
             placeholder="เล่าฉาก เช่น The knight walks into a dark castle hall, torches flicker, a giant dragon wakes up" />
           <label>ภาพอ้างอิง
@@ -68,7 +68,7 @@ export default function CutsceneView({ health, task, quiet, char }) {
           <button className="pri full" id="makeCut" onClick={make} disabled={!health.ai || !v.prompt.trim()}>สร้างคัตซีน</button>
           {!health.ai && <p className="hint">คัตซีนต้องรันเซิร์ฟเวอร์พร้อม FAL_KEY</p>}
           <p className="hint">ใช้โมเดลวิดีโอ (Kling) + MMAudio สำหรับเสียง ราคาประมาณ $0.3–1 ต่อคลิป ขึ้นกับความยาว</p>
-        </fieldset>
+        </Panel>
       </aside>
       <section>
         <div className="card">

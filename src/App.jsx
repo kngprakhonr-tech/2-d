@@ -11,6 +11,7 @@ import AssetsView from './components/AssetsView.jsx';
 import BatchView from './components/BatchView.jsx';
 import CutsceneView from './components/CutsceneView.jsx';
 import ChatView from './components/ChatView.jsx';
+import { usePersist } from './components/fields.jsx';
 
 const DEFAULTS = {
   nFrames: 12, tStart: 0, tEnd: 0,
@@ -51,6 +52,7 @@ export default function App() {
   const [char, setChar] = useState(null);
   const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState('');
+  const [libOpen, setLibOpen] = usePersist('lib', window.innerWidth > 1000);
   const charRef = useRef(null);
   charRef.current = char;
 
@@ -127,7 +129,7 @@ export default function App() {
     return next;
   }, []);
 
-  const ctx = { s, set, health, task, quiet, busy, msg, setMsg, setBusy, index, char, setChar, openChar, newChar, removeChar, withChar, setTab };
+  const ctx = { libOpen, setLibOpen, s, set, health, task, quiet, busy, msg, setMsg, setBusy, index, char, setChar, openChar, newChar, removeChar, withChar, setTab };
 
   return (
     <>
@@ -144,9 +146,12 @@ export default function App() {
           </span>
         </div>
       </header>
-      {(busy || msg) && <p className={'status top' + (busy ? ' busy' : '')} role="status">{busy || msg}</p>}
+      <div className="toast" role="status" aria-live="polite">
+        {(busy || msg) && <p className={busy ? 'busy' : 'err'}>{busy && <i className="spin" aria-hidden />}{busy || msg}
+          {!busy && <button className="x" onClick={() => setMsg('')} aria-label="ปิด">×</button>}</p>}
+      </div>
       {char ? (
-        <div className={tab === 'editor' || tab === 'batch' ? 'layout lib' : 'layout'}>
+        <div className={tab === 'editor' || tab === 'batch' ? 'layout lib' + (libOpen ? '' : ' mini') : 'layout'}>
           {(tab === 'editor' || tab === 'batch') && <Library {...ctx} />}
           {tab === 'editor' && <Editor {...ctx} key={char.id} />}
           {tab === 'assets' && <AssetsView {...ctx} />}

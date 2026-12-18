@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from 'react';
+import { Panel } from './fields.jsx';
 
 // Plays the cells as an animation on a canvas.
 export default function Preview({ cells, fps, ping, cell, onFrame }) {
@@ -28,9 +29,8 @@ export default function Preview({ cells, fps, ping, cell, onFrame }) {
   }, [cells, fps, ping, cell, onFrame]);
 
   return (
-    <div className="card">
-      <h2>ตัวอย่างอนิเมชัน <small>{cell}×{cell}px · {fps} fps</small></h2>
-      <div className="chk"><canvas id="pv" ref={ref} /></div>
-    </div>
+    <Panel id="preview" title="ตัวอย่าง" summary={`${cell}px · ${fps} fps`} className="card">
+      <div className="chk pvbox"><canvas id="pv" ref={ref} /></div>
+    </Panel>
   );
 }

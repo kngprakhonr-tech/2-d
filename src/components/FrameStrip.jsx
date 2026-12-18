@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from 'react';
+import { Panel } from './fields.jsx';
 
 function Thumb({ k, cell, i, off, on, onToggle }) {
   const ref = useRef(null);
@@ -27,14 +28,13 @@ function Thumb({ k, cell, i, off, on, onToggle }) {
 export default function FrameStrip({ keyed, cells, off, current, onToggle, label }) {
   const byIndex = new Map(cells.map((c) => [c.i, c]));
   return (
-    <div className="card">
-      <h2>เฟรมของท่านี้ <small>แตะเพื่อเอาเฟรมออกหรือใส่กลับ</small></h2>
-      <p className="hint">ที่มา: {label}</p>
+    <Panel id="frames" title="เฟรม" summary={`ใช้ ${keyed.length - off.size}/${keyed.length}`} className="card">
+      <p className="hint">แตะเฟรมเพื่อเอาออกหรือใส่กลับ · ที่มา: {label}</p>
       <div className="strip">
         {keyed.map((k, i) => (
           <Thumb key={i} k={k} cell={byIndex.get(i)} i={i} off={off.has(i)} on={current === i} onToggle={onToggle} />
         ))}
       </div>
-    </div>
+    </Panel>
   );
 }
