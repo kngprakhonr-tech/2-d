@@ -11,6 +11,8 @@ import AssetsView from './components/AssetsView.jsx';
 import BatchView from './components/BatchView.jsx';
 import CutsceneView from './components/CutsceneView.jsx';
 import ChatView from './components/ChatView.jsx';
+import HomeView from './components/HomeView.jsx';
+import Icon from './components/Icon.jsx';
 import { usePersist } from './components/fields.jsx';
 
 const DEFAULTS = {
@@ -41,17 +43,21 @@ function sampleChar() {
 }
 
 const TABS = [
-  ['editor', 'ตัวละคร'], ['assets', 'Assets'], ['batch', 'Batch'], ['cutscene', 'คัตซีน'], ['chat', 'ผู้ช่วยแชท'],
+  ['home', 'หน้าแรก', 'home'], ['editor', 'ตัวละคร', 'user'], ['assets', 'Assets', 'box'], ['batch', 'Batch', 'layers'],
+  ['cutscene', 'คัตซีน', 'film'], ['chat', 'ผู้ช่วยแชท', 'chat'],
 ];
+const TOOLS = ['cutscene', 'chat']; // listed under "เครื่องมือ AI"
+const today = () => new Date().toLocaleDateString('th-TH', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
 
 export default function App() {
   const [s, setS] = useState(loadSettings);
-  const [tab, setTab] = useState(() => (/^#(\w+)$/.exec(location.hash)?.[1] in Object.fromEntries(TABS) ? location.hash.slice(1) : 'editor'));
+  const [tab, setTab] = useState(() => (/^#(\w+)$/.exec(location.hash)?.[1] in Object.fromEntries(TABS) ? location.hash.slice(1) : 'home'));
   const [health, setHealth] = useState({ ai: false, chat: false, server: false, checking: true });
   const [index, setIndex] = useState([]);
   const [char, setChar] = useState(null);
   const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState('');
+  const [q, setQ] = useState('');
   const [libOpen, setLibOpen] = usePersist('lib', window.innerWidth > 1000);
   const charRef = useRef(null);
   charRef.current = char;
@@ -131,21 +137,49 @@ export default function App() {
 
   const ctx = { libOpen, setLibOpen, s, set, health, task, quiet, busy, msg, setMsg, setBusy, index, char, setChar, openChar, newChar, removeChar, withChar, setTab };
 
+  const navBtn = ([id, label, icon]) => (
+    <button key={id} role="tab" aria-selected={tab === id} className={tab === id ? 'tab on' : 'tab'} onClick={() => setTab(id)}>
+      <Icon name={icon} />{label}
+    </button>
+  );
+  const found = q.trim() ? index.filter((c) => c.name.toLowerCase().includes(q.trim().toLowerCase())).slice(0, 5) : [];
+  const title = TABS.find((t) => t[0] === tab)?.[1];
+
   return (
-    <>
-      <header>
-        <div className="bar">
-          <h1>Sprite sheet maker</h1>
-          <nav className="scroll" role="tablist">
-            {TABS.map(([id, label]) => (
-              <button key={id} role="tab" aria-selected={tab === id} className={tab === id ? 'tab on' : 'tab'} onClick={() => setTab(id)}>{label}</button>
-            ))}
-          </nav>
-          <span className={'ai ' + (health.ai ? 'yes' : 'no')}>
-            {health.checking ? 'กำลังตรวจ…' : health.ai ? 'AI พร้อม' : health.server ? 'AI ปิด: ไม่มี FAL_KEY' : 'AI ปิด: ไม่มีเซิร์ฟเวอร์'}
-          </span>
+    <div className="app">
+      <aside className="side">
+        <div className="brand"><span className="logo" aria-hidden><i /><i /><i /><i /></span><h1>Sprite maker</h1></div>
+        <div className="search">
+          <Icon name="search" size={18} />
+          <input type="search" placeholder="ค้นหาตัวละคร" value={q} onChange={(e) => setQ(e.target.value)} aria-label="ค้นหาตัวละคร" />
+          {found.length > 0 && (
+            <ul className="found">
+              {found.map((c) => (
+                <li key={c.id}><button onClick={() => { setQ(''); quiet(task('กำลังเปิด…', () => openChar(c.id))); }}>
+                  <img src={c.thumb} alt="" width={28} height={28} />{c.name}</button></li>
+              ))}
+            </ul>
+          )}
         </div>
-      </header>
+        <nav className="scroll" role="tablist" aria-label="เมนู">
+          {TABS.filter((t) => !TOOLS.includes(t[0])).map(navBtn)}
+          <p className="navlab">เครื่องมือ AI</p>
+          {TABS.filter((t) => TOOLS.includes(t[0])).map(navBtn)}
+        </nav>
+        <div className={'aicard ' + (health.ai ? 'yes' : 'no')}>
+          <span className="logo sm" aria-hidden><i /><i /><i /><i /></span>
+          <span><b>{health.checking ? 'กำลังตรวจ AI…' : health.ai ? 'AI พร้อมใช้งาน' : 'AI ยังปิดอยู่'}</b>
+            <small>{health.ai ? `ภาพ วิดีโอ เสียง${health.chat ? ' และแชท' : ''}` : health.server ? 'ใส่ FAL_KEY ใน .env แล้วเปิดเซิร์ฟเวอร์ใหม่' : 'รัน npm start บนเครื่องคุณเพื่อเปิด AI'}</small></span>
+        </div>
+      </aside>
+      <div className="main">
+        <div className="topbar">
+          {tab !== 'home' && <h2 className="ptitle">{title}</h2>}
+          <span className="date">{today()}</span>
+          <span className={'ai ' + (health.ai ? 'yes' : 'no')}>{health.ai ? 'AI พร้อม' : 'AI ปิด'}</span>
+          {char && <button className="me" onClick={() => setTab('editor')} aria-label={'ตัวละครที่เปิดอยู่: ' + char.name} title={char.name}>
+            <img src={index.find((c) => c.id === char.id)?.thumb || ''} alt="" /></button>}
+        </div>
       <div className="toast" role="status" aria-live="polite">
         {(busy || msg) && <p className={busy ? 'busy' : 'err'}>{busy && <i className="spin" aria-hidden />}{busy || msg}
           {!busy && <button className="x" onClick={() => setMsg('')} aria-label="ปิด">×</button>}</p>}
@@ -153,6 +187,7 @@ export default function App() {
       {char ? (
         <div className={tab === 'editor' || tab === 'batch' ? 'layout lib' + (libOpen ? '' : ' mini') : 'layout'}>
           {(tab === 'editor' || tab === 'batch') && <Library {...ctx} />}
+          {tab === 'home' && <HomeView {...ctx} />}
           {tab === 'editor' && <Editor {...ctx} key={char.id} />}
           {tab === 'assets' && <AssetsView {...ctx} />}
           {tab === 'batch' && <BatchView {...ctx} />}
@@ -160,6 +195,7 @@ export default function App() {
           {tab === 'chat' && <ChatView {...ctx} />}
         </div>
       ) : <p className="status top">กำลังเปิดคลังตัวละคร…</p>}
-    </>
+      </div>
+    </div>
   );
 }
